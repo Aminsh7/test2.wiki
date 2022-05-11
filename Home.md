@@ -167,7 +167,7 @@ Here is how the new ClaimsProvider should look like after applying the updates:
 ```
 8. Find UserJourney section
 9. Add new ClaimsProviderSelection to the first OrchestrationStep to list the new provider in the sign-in screen as an authenticator option. The value of the `TargetClaimsExchangeId `can be any name.
-10. Add a new ClaimExchange element to the second OrchestrationSetp. This maps the new selection of the previous step to its corresponding technical profile. The id must be the same as the name in the previous step and TechnicalProfileReferenceId must be the same as the technical profile id in step 5.
+10. Add a new ClaimExchange element to the second OrchestrationSetp. This maps the new selection in the previous step to its corresponding technical profile. The id must be the same as the name in the previous step and TechnicalProfileReferenceId must be the same as the technical profile id in step 5.
 
 The modified parts of the UserJorneys section should look like this:
 
@@ -207,7 +207,7 @@ param_secureauth_MessageSigningKeyContainer: B2C_1A_SAMLSigningCert
 13. Commit the changes and run the deployment pipeline.
 
 ## How to add another OpenIdConnect Provider
-The quickest way to add a new OpenIdConnect identity provider is to copy and modify one of the existing Saml providers. In this example, the Heidi settings are copied to add Office 365 as a new provider.
+The quickest way to add a new OpenIdConnect identity provider is to copy and modify one of the existing OpenIdConnect providers. In this example, the Heidi settings are copied to add Office 365 as a new provider.
 #### Update Policy Files
 1. Open `Xe/Infrastructure/B2C/CustomPolicy/SignInFlowTemplate/TRUSTFRAMEWORKEXTENSIONS.xml`
 2. Find the Heidi claims provider node
@@ -218,7 +218,7 @@ The quickest way to add a new OpenIdConnect identity provider is to copy and mod
    - `param_heidi_1_ClientSecretContainer` -> `param_office365_ClientSecretContainer`
    - `param_heidi_1_MetadataUrl` -> `param_office365_IdentityProvider`
 6. In the OutputClaims section, map the OpenIdConnect provider claims (`PartnerClaimType`) to B2C claims(`ClaimTypeReferenceId`). Use the OpenIdConnect provider specification or its sample authentication response to figure out the mappings.
-   - Map the issuerUserId to the claim by which the OpenIdConnect provider returns the username. In most cases, it should be "sub", but in this example maps it to the email claim ????????([IdStub](https://idstub.innovocommerce.com) Type field).
+   - Map the issuerUserId to the claim by which the OpenIdConnect provider returns the username. In most cases, it should be "sub", but this example maps it to the email claim of Office 365.
    - Map the tenantId to the claim by which the OpenIdConnect provider returns the tenant id. In most cases, it should be `tid`.
 
 Here is how the new ClaimsProvider should look like after applying the updates:
@@ -268,7 +268,7 @@ Here is how the new ClaimsProvider should look like after applying the updates:
 ```
 8. Find UserJourney section
 9. Add new ClaimsProviderSelection to the first OrchestrationStep to list the new provider in the sign-in screen as an authenticator option. The value of the `TargetClaimsExchangeId `can be any name.
-10. Add new ClaimExchange element to the second OrchestrationSetp. This maps the new selection of the previous step to its corresponding technical profile. The id must be the same as the name in the previous step and TechnicalProfileReferenceId must be the same as technical profile id in step 5.
+10. Add new ClaimExchange element to the second OrchestrationSetp. This maps the new selection in the previous step to its corresponding technical profile. The id must be the same as the name in the previous step and TechnicalProfileReferenceId must be the same as technical profile id in step 5.
 
 The modified parts of the UserJorneys section should look like this:
 
@@ -299,7 +299,7 @@ The modified parts of the UserJorneys section should look like this:
 12. Add three new parameters and set their values according to the new OpenIdConnect provider. These parameter names must be exactly the same as the ones in step 5. 
     - The `MetadataUrl `must be publicly accessible providing the OpenIdConnect description. 
     - Set the `IdentitProvider` to the unique name of the provider. Combination of the identity provider name and the username is used at the sign-in time to lookup the user's record in B2C active directory.
-    - Set the `???????????office365_ClientSecretContainer` to B2C_1A_XeWebAppSecretKey. This identifies what certificate to be used for signing the exchanged messages between B2C and the OpenIdConnect Provider. Setting up the certificate container is handled by the deployment pipeline scripts. 
+    - Set the `office365_ClientSecretContainer` to B2C_1A_XeWebAppSecretKey. This identifies what certificate to be used for signing the exchanged messages between B2C and the OpenIdConnect Provider. Setting up the certificate container is handled by the deployment pipeline scripts. 
 ```yaml
 param_office365_MetadataUrl: https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
 param_office365_ClientSecretContainer: B2C_1A_XeWebAppSecretKey
