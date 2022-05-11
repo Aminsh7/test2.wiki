@@ -77,29 +77,44 @@ The quickest way to add a new SAML identity provider is to copy and modify one o
 Here is how the new ClaimsProvider should look like after applying the updates:
 ```xml
 <ClaimsProvider>
-	<DisplayName>Secure Auth</DisplayName>
-	<TechnicalProfiles>
-		<TechnicalProfile Id="secureauth-technical-profile">
-			<DisplayName>Sign in with Secure Auth</DisplayName>
-			<Description>Login with Secure Auth SAML Idp</Description>
-			<Protocol Name="SAML2" />
+         <DisplayName>Office 365</DisplayName>
+	 <TechnicalProfiles>
+		<TechnicalProfile Id="AADCommon-OpenIdConnect">
+			<DisplayName>Sign in with Office 365</DisplayName>
+			<Description>Login with your Office 365 account</Description>
+			<Protocol Name="OpenIdConnect"/>
 			<Metadata>
-				<Item Key="PartnerEntity">param_secureauth_MetadataUrl</Item>
-				<Item Key="WantsSignedAssertions">false</Item>
-			</Metadata>
-			<CryptographicKeys>
-				<Key Id="SamlMessageSigning" StorageReferenceId="param_secureauth_MessageSigningKeyContainer" />
-			</CryptographicKeys>
-			<OutputClaims>
-				<OutputClaim ClaimTypeReferenceId="issuerUserId" PartnerClaimType="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn" />
-				<OutputClaim ClaimTypeReferenceId="tenantId" PartnerClaimType="tid" />
-				<OutputClaim ClaimTypeReferenceId="authenticationSource" DefaultValue="socialIdpAuthentication" AlwaysUseDefaultValue="true" />
-				<OutputClaim ClaimTypeReferenceId="identityProvider" DefaultValue="param_secureauth_IdentityProvider" />
-			</OutputClaims>
-			<OutputClaimsTransformations>
-				<OutputClaimsTransformation ReferenceId="CreateAlternativeSecurityId" />
-				<OutputClaimsTransformation ReferenceId="CreateSubjectClaimFromAlternativeSecurityId" />
-			</OutputClaimsTransformations>
+			<!--<Item Key="METADATA">https://login.microsoftonline.com/f1f96ad5-cdb1-40e2-b0a5-e6705bc90d10/v2.0/.well-known/openid-configuration</Item>-->
+			<Item Key="METADATA">param_office365_MetadataUrl</Item>
+			<!-- Web Application Client ID -->
+			<Item Key="client_id">param_WebAppClientId</Item>
+			<Item Key="response_types">code</Item>
+			<Item Key="scope">openid profile email</Item>
+			<Item Key="response_mode">form_post</Item>
+			<Item Key="HttpBinding">POST</Item>
+			<Item Key="UsePolicyInRedirectUri">false</Item>
+			<Item Key="DiscoverMetadataByTokenIssuer">true</Item>
+			<!-- The key below allows you to specify each of the Azure AD tenants that can be used to sign in. Update the GUIDs below for each tenant. -->
+			<!--<Item Key="ValidTokenIssuerPrefixes">https://login.microsoftonline.com/0e7d54f6-6d83-438e-9ebf-4af4ac279032,https://login.microsoftonline.com/f1f96ad5-cdb1-40e2-b0a5-e6705bc90d10</Item>-->
+			<!-- The commented key below specifies that users from any tenant can sign-in. Uncomment if you would like anyone with an Azure AD account to be able to sign in. -->
+			<Item Key="ValidTokenIssuerPrefixes">https://login.microsoftonline.com/</Item>
+			 </Metadata>
+				<CryptographicKeys>
+						<Key Id="client_secret" StorageReferenceId="param_office365_ClientSecretContainer"/>
+				</CryptographicKeys>
+				<OutputClaims>
+					<OutputClaim ClaimTypeReferenceId="issuerUserId" PartnerClaimType="email"/>
+					<OutputClaim ClaimTypeReferenceId="tenantId" PartnerClaimType="tid"/>
+					<OutputClaim ClaimTypeReferenceId="authenticationSource" DefaultValue="socialIdpAuthentication" AlwaysUseDefaultValue="true" />
+					<OutputClaim ClaimTypeReferenceId="identityProvider" PartnerClaimType="iss" />
+				</OutputClaims>
+				 <OutputClaimsTransformations>
+					        <OutputClaimsTransformation ReferenceId="CreateRandomUPNUserName"/>
+						<OutputClaimsTransformation ReferenceId="CreateUserPrincipalName"/>
+						<OutputClaimsTransformation ReferenceId="CreateAlternativeSecurityId"/>
+						<OutputClaimsTransformation ReferenceId="CreateSubjectClaimFromAlternativeSecurityId"/>
+			 </OutputClaimsTransformations>
+		    <UseTechnicalProfileForSessionManagement ReferenceId="SM-SocialLogin"/>
 		</TechnicalProfile>
 	</TechnicalProfiles>
 </ClaimsProvider>
@@ -117,14 +132,14 @@ The modified parts of the UserJorneys section should look like this:
 			<OrchestrationStep Order="1" Type="CombinedSignInAndSignUp" ContentDefinitionReferenceId="api.signuporsignin">
 				<ClaimsProviderSelections>
                                         ...
-					<ClaimsProviderSelection TargetClaimsExchangeId="SecureAuthExchange" />
+					<ClaimsProviderSelection TargetClaimsExchangeId="AzureADCommonExchange" />
 					...
 				</ClaimsProviderSelections>
 			</OrchestrationStep>
 			<OrchestrationStep Order="2" Type="ClaimsExchange">
 				<ClaimsExchanges>
 					...
-					<ClaimsExchange Id="SecureAuthExchange" TechnicalProfileReferenceId="secureauth-technical-profile" />
+					<ClaimsExchange Id="AzureADCommonExchange" TechnicalProfileReferenceId="AADCommon-OpenIdConnect" />
 					...
 				</ClaimsExchanges>
 			</OrchestrationStep>
